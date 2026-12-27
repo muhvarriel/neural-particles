@@ -39,29 +39,18 @@ export const metadata: Metadata = {
     description:
       "Experience interactive 3D particle system with hand gesture control using MediaPipe and Three.js",
     siteName: "Neural Particles",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "Neural Particles - Interactive 3D particle system with hand gesture control",
-      },
-    ],
   },
   twitter: {
-    card: "summary_large_image",
+    card: "summary",
     title: "Neural Particles | Interactive 3D Hand Gesture Control",
     description:
       "Experience interactive 3D particle system with hand gesture control using MediaPipe and Three.js",
-    images: ["/og-image.png"],
     creator: "@muhvarriel",
   },
   icons: {
     icon: "/favicon.ico",
     shortcut: "/favicon.ico",
-    apple: "/apple-touch-icon.png",
   },
-  manifest: "/manifest.json",
   applicationName: "Neural Particles",
   category: "Interactive Art",
   robots: {
@@ -92,7 +81,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={outfit.variable}>
-      <body className="antialiased">{children}</body>
+      <body>{children}</body>
     </html>
   );
 }

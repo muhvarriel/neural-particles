@@ -124,11 +124,8 @@ neural-particles/
 │   ├── globals.css                 # Global styles
 │   ├── layout.tsx                  # Root layout with fonts
 │   └── page.tsx                    # Entry point
-├── public/                         # Static assets
-├── docs/                           # Documentation files
-│   ├── ARCHITECTURE.md
-│   ├── DEPLOYMENT.md
-│   └── GESTURES.md
+├── docs/assets/                    # Visual SVG assets
+├── tests/                          # Unit tests
 ├── CONTRIBUTING.md                 # This file
 ├── README.md                       # Project overview
 ├── SECURITY.md                     # Security policy
@@ -137,8 +134,8 @@ neural-particles/
 
 Key files to understand:
 
-- **ParticlePage.tsx**: Core application logic including hand tracking, particle system, and gesture detection
-- **globals.css**: Tailwind CSS configuration and custom styles
+- **ParticlePage.tsx**: Main orchestrator connecting header, shape dock, hand tracking, and 3D particle canvas
+- **globals.css**: Global CSS variables and base resets
 - **layout.tsx**: Font loading and global HTML structure
 
 ## How to Contribute
@@ -858,10 +855,8 @@ Lower priority:
 
 **Documentation**: Always check these first
 
-- [README.md](./README.md): Project overview and quick start
-- [ARCHITECTURE.md](./docs/ARCHITECTURE.md): Technical deep dive
-- [DEPLOYMENT.md](./docs/DEPLOYMENT.md): Deployment instructions
-- [GESTURES.md](./docs/GESTURES.md): Gesture controls guide
+- [README.md](./README.md): Project overview, setup, controls, and architecture
+- [SECURITY.md](./SECURITY.md): Security policy and vulnerability reporting
 
 **Code Comments**: Read inline documentation in source files
 

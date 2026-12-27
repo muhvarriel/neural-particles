@@ -1,5 +1,3 @@
-@import "tailwindcss";
-
 /* Neural Particles Brand Colors */
 :root {
   --neural-primary: #00f3ff;
@@ -22,6 +20,7 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
 }
 
 html {
@@ -30,6 +29,9 @@ html {
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+  -moz-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
@@ -41,6 +43,9 @@ body {
   font-family: var(--font-outfit);
   font-size: 16px;
   line-height: 1.6;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 /* Canvas specific styles */
@@ -105,20 +110,6 @@ a {
   text-decoration: none;
 }
 
-/* Improved text rendering */
-body {
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-/* Prevent text size adjustment on mobile */
-html {
-  -webkit-text-size-adjust: 100%;
-  -moz-text-size-adjust: 100%;
-  text-size-adjust: 100%;
-}
-
 /* Focus visible for accessibility */
 :focus-visible {
   outline: 2px solid var(--neural-primary);
@@ -128,48 +119,4 @@ html {
 /* Disable focus outline for mouse users */
 :focus:not(:focus-visible) {
   outline: none;
-}
-
-/* Utility classes for Neural Particles theme */
-.neural-bg {
-  background: var(--neural-bg-dark);
-}
-
-.neural-text {
-  color: var(--neural-text);
-}
-
-.neural-primary {
-  color: var(--neural-primary);
-}
-
-.neural-secondary {
-  color: var(--neural-secondary);
-}
-
-/* Animation utilities */
-@keyframes pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.5;
-  }
-}
-
-.animate-pulse {
-  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-}
-
-/* Gradient text utility */
-.gradient-text {
-  background: linear-gradient(
-    135deg,
-    var(--neural-primary) 0%,
-    var(--neural-secondary) 100%
-  );
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
 }

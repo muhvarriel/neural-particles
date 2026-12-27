@@ -10,16 +10,6 @@
  */
 export type ShapeType = "heart" | "sphere" | "flower" | "spiral";
 
-/**
- * All available shapes as a constant array
- */
-export const SHAPES: readonly ShapeType[] = [
-  "heart",
-  "sphere",
-  "flower",
-  "spiral",
-] as const;
-
 // ==================== WINDOW & RESPONSIVE ====================
 
 /**
@@ -107,7 +97,6 @@ export interface SharedState {
   handDetected: boolean;
   pinchDistance: number;
   handX: number;
-  handY: number;
 }
 
 // ==================== GESTURE TYPES ====================
@@ -116,17 +105,6 @@ export interface SharedState {
  * Gesture direction for shape navigation
  */
 export type GestureDirection = "next" | "prev";
-
-// ==================== UI TYPES ====================
-
-/**
- * Menu item configuration for shape selection
- */
-export interface MenuItem<T = ShapeType> {
-  id: T;
-  label: string;
-  icon: React.ComponentType<{ size?: number }>;
-}
 
 // ==================== CONSTANTS ====================
 
@@ -187,8 +165,11 @@ export const BREAKPOINTS = {
  * MediaPipe CDN URLs
  */
 export const MEDIAPIPE_CDN = {
-  HANDS_JS: "https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js",
-  BASE_URL: "https://cdn.jsdelivr.net/npm/@mediapipe/hands/",
+  HANDS_JS:
+    "https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js",
+  HANDS_JS_INTEGRITY:
+    "sha384-oHwoZ9HyKv5ark5VOH+XWdbNfmhYtptAOBuV8plz6mAfXvTA6d8fULuYllWouEK2",
+  BASE_URL: "https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/",
 } as const;
 
 /**

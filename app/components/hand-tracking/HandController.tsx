@@ -13,11 +13,14 @@ import {
   type GestureDirection,
   type Hands,
   type HandsResults,
-  type NormalizedLandmark,
   GESTURE_CONSTANTS,
   TRACKING_CONSTANTS,
   MEDIAPIPE_CDN,
 } from "@/app/lib/constants";
+import {
+  calculateDistance,
+  normalizePinchDistance,
+} from "@/app/lib/gestureUtils";
 
 /**
  * Component props
@@ -60,56 +63,39 @@ const LANDMARK_INDICES = {
 } as const;
 
 /**
- * Calculate Euclidean distance between two landmarks
- *
- * @param a - First landmark
- * @param b - Second landmark
- * @returns Distance value
- */
-const calculateDistance = (
-  a: NormalizedLandmark,
-  b: NormalizedLandmark,
-): number => {
-  const dx = a.x - b.x;
-  const dy = a.y - b.y;
-  return Math.sqrt(dx * dx + dy * dy);
-};
-
-/**
- * Normalize pinch distance to 0-1.5 range
- *
- * @param rawDistance - Raw distance between thumb and index
- * @returns Normalized distance with bounds
- */
-const normalizePinchDistance = (rawDistance: number): number => {
-  const normalized =
-    (rawDistance - GESTURE_CONSTANTS.PINCH_MIN_DISTANCE) *
-    GESTURE_CONSTANTS.PINCH_SCALE_FACTOR;
-  return Math.max(0, Math.min(GESTURE_CONSTANTS.PINCH_MAX_VALUE, normalized));
-};
-
-/**
- * Load external script dynamically
- * Checks if script already exists to prevent duplicates
+ * Load external script dynamically with optional SRI integrity check
+ * Waits for existing script tag if it is still loading
  *
  * @param src - Script URL
+ * @param integrity - Optional SRI integrity hash
  * @returns Promise that resolves when loaded
  */
-const loadScript = (src: string): Promise<void> => {
+const loadScript = (src: string, integrity?: string): Promise<void> => {
   return new Promise((resolve, reject) => {
-    // Check if already loaded
-    const existing = document.querySelector<HTMLScriptElement>(
-      `script[src="${src}"]`,
-    );
-    if (existing) {
+    if (window.Hands) {
       resolve();
       return;
     }
 
-    // Create and append script
+    const existing = document.querySelector<HTMLScriptElement>(
+      `script[src="${src}"]`,
+    );
+    if (existing) {
+      existing.addEventListener("load", () => resolve(), { once: true });
+      existing.addEventListener(
+        "error",
+        () => reject(new Error(`Failed to load ${src}`)),
+        { once: true },
+      );
+      return;
+    }
+
     const script = document.createElement("script");
     script.src = src;
     script.crossOrigin = "anonymous";
+    if (integrity) {
+      script.integrity = integrity;
+    }
     script.onload = () => resolve();
     script.onerror = () => reject(new Error(`Failed to load ${src}`));
     document.body.appendChild(script);
@@ -159,6 +145,7 @@ export const HandController: React.FC<HandControllerProps> = ({
 
   // State
   const [isLoaded, setIsLoaded] = useState<boolean>(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   /**
    * Setup webcam with responsive resolution
@@ -300,11 +287,23 @@ export const HandController: React.FC<HandControllerProps> = ({
 
     const init = async (): Promise<void> => {
       try {
-        // Load MediaPipe library
-        await loadScript(MEDIAPIPE_CDN.HANDS_JS);
+        // Load pinned MediaPipe library with SRI verification
+        await loadScript(
+          MEDIAPIPE_CDN.HANDS_JS,
+          MEDIAPIPE_CDN.HANDS_JS_INTEGRITY,
+        );
+        if (!isRunning.current) return;
 
         // Setup camera
         await setupCamera(videoElement);
+        if (!isRunning.current) {
+          if (videoElement.srcObject) {
+            const stream = videoElement.srcObject as MediaStream;
+            stream.getTracks().forEach((track) => track.stop());
+            videoElement.srcObject = null;
+          }
+          return;
+        }
 
         // Initialize MediaPipe Hands
         const HandsConstructor = window.Hands;
@@ -326,13 +325,17 @@ export const HandController: React.FC<HandControllerProps> = ({
         });
 
         setIsLoaded(true);
+        setErrorMessage(null);
 
         // Start detection loop
         void detectFrame(hands, videoElement, isRunning);
       } catch (error) {
         console.error("HandController init failed:", error);
-        if (onError) {
-          onError(error as Error);
+        if (isRunning.current) {
+          setErrorMessage("Camera unavailable — use dock below");
+          if (onError) {
+            onError(error as Error);
+          }
         }
       }
     };
@@ -371,14 +374,14 @@ export const HandController: React.FC<HandControllerProps> = ({
 
   return (
     <>
-      {/* Loading Indicator */}
-      {!isLoaded && showLoadingIndicator && (
+      {/* Loading / Error Indicator */}
+      {((!isLoaded && showLoadingIndicator) || errorMessage) && (
         <div
           style={{
             position: "absolute",
             bottom: "clamp(15px, 3vh, 20px)",
             left: "clamp(15px, 3vw, 20px)",
-            color: "#00ffcc",
+            color: errorMessage ? "#ff8a8a" : "#00ffcc",
             fontFamily: "'Outfit', sans-serif",
             zIndex: 5,
             fontSize: "clamp(0.7rem, 2vw, 0.9rem)",
@@ -387,7 +390,7 @@ export const HandController: React.FC<HandControllerProps> = ({
           role="status"
           aria-live="polite"
         >
-          {loadingMessage}
+          {errorMessage ?? loadingMessage}
         </div>
       )}
 
