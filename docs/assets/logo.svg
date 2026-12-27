@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>Neural Particles Logo</title>
+  <rect x="30" y="32" width="40" height="192" rx="20" fill="#0099ff" />
+  <rect x="186" y="32" width="40" height="192" rx="20" fill="#0099ff" />
+  <circle cx="98" cy="76" r="20" fill="#00f3ff" />
+  <circle cx="128" cy="128" r="22" fill="#00f3ff" />
+  <circle cx="158" cy="180" r="20" fill="#00f3ff" />
+</svg>

@@ -126,7 +126,7 @@ export const ParticleCanvas: React.FC<ParticleCanvasProps> = ({
 
       {/* Particle system with suspense boundary */}
       <Suspense fallback={fallback || <DefaultFallback />}>
-        <ParticleSystem activeShape={activeShape} />
+        <ParticleSystem key={config.particleCount} activeShape={activeShape} />
       </Suspense>
 
       {/* Camera controls */}

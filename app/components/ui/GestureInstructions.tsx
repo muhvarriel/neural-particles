@@ -7,18 +7,14 @@
  */
 
 import React from "react";
-import { Activity, Hand, ScanFace } from "lucide-react";
+import { Activity, Hand, ScanFace, type LucideIcon } from "lucide-react";
 import { useWindowSize } from "@/app/hooks/useWindowSize";
 
 /**
  * Instruction item configuration
  */
 interface InstructionItem {
-  icon: React.ComponentType<{
-    size?: number;
-    color?: string;
-    strokeWidth?: number;
-  }>;
+  icon: LucideIcon;
   label: string;
   action: string;
 }

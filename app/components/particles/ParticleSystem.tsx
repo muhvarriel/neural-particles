@@ -50,35 +50,6 @@ const calculateExpansion = (pinchDistance: number): number => {
 };
 
 /**
- * Calculate color for a particle based on state
- *
- * @param handDetected - Whether hand is detected
- * @param baseHue - Base hue from hand position (0-1)
- * @param hueShift - Individual particle hue shift
- * @param colorObj - Reusable THREE.Color object
- */
-const calculateParticleColor = (
-  handDetected: boolean,
-  baseHue: number,
-  hueShift: number,
-  colorObj: THREE.Color,
-): void => {
-  if (handDetected) {
-    colorObj.setHSL(
-      (baseHue + hueShift) % 1,
-      COLOR_CONSTANTS.ACTIVE_SATURATION,
-      COLOR_CONSTANTS.ACTIVE_LIGHTNESS,
-    );
-  } else {
-    colorObj.setHSL(
-      COLOR_CONSTANTS.INACTIVE_HUE,
-      COLOR_CONSTANTS.INACTIVE_SATURATION,
-      COLOR_CONSTANTS.INACTIVE_LIGHTNESS,
-    );
-  }
-};
-
-/**
  * ParticleSystem Component
  *
  * Core Three.js particle system with smooth morphing animations between shapes.
@@ -134,8 +105,17 @@ export const ParticleSystem: React.FC<ParticleSystemProps> = ({
     [config.particleCount],
   );
 
-  // Reusable color object (prevents GC pressure)
+  // Reusable color objects (prevents GC pressure)
   const colorObj = useMemo(() => new THREE.Color(), []);
+  const inactiveColor = useMemo(
+    () =>
+      new THREE.Color().setHSL(
+        COLOR_CONSTANTS.INACTIVE_HUE,
+        COLOR_CONSTANTS.INACTIVE_SATURATION,
+        COLOR_CONSTANTS.INACTIVE_LIGHTNESS,
+      ),
+    [],
+  );
 
   /**
    * Animation frame loop
@@ -158,10 +138,11 @@ export const ParticleSystem: React.FC<ParticleSystemProps> = ({
     // Read shared state (updated by HandController)
     const { pinchDistance, handX, handDetected } = sharedState;
 
-    // Calculate lerp speed based on device
-    const lerpSpeed = windowSize.isMobile
-      ? ANIMATION_CONSTANTS.LERP_SPEED_MOBILE * delta
-      : ANIMATION_CONSTANTS.LERP_SPEED_DESKTOP * delta;
+    // Calculate lerp speed based on device and clamp against large frame deltas
+    const baseLerpSpeed = windowSize.isMobile
+      ? ANIMATION_CONSTANTS.LERP_SPEED_MOBILE
+      : ANIMATION_CONSTANTS.LERP_SPEED_DESKTOP;
+    const lerpSpeed = Math.min(1, baseLerpSpeed * Math.min(delta, 0.1));
 
     // Base hue driven by horizontal hand position
     const baseHue = handX;
@@ -190,15 +171,23 @@ export const ParticleSystem: React.FC<ParticleSystemProps> = ({
       positions[idx + 1] += (ty - positions[idx + 1] + noise) * lerpSpeed;
       positions[idx + 2] += (tz - positions[idx + 2] + noise) * lerpSpeed;
 
-      // Calculate color with individual hue shift
-      const hueShift =
-        (i / config.particleCount) * COLOR_CONSTANTS.HUE_SHIFT_RANGE;
-      calculateParticleColor(handDetected, baseHue, hueShift, colorObj);
-
-      // Update color buffer
-      colors[idx] = colorObj.r;
-      colors[idx + 1] = colorObj.g;
-      colors[idx + 2] = colorObj.b;
+      // Calculate color with individual hue shift when active, reuse inactive RGB when idle
+      if (handDetected) {
+        const hueShift =
+          (i / config.particleCount) * COLOR_CONSTANTS.HUE_SHIFT_RANGE;
+        colorObj.setHSL(
+          (baseHue + hueShift) % 1,
+          COLOR_CONSTANTS.ACTIVE_SATURATION,
+          COLOR_CONSTANTS.ACTIVE_LIGHTNESS,
+        );
+        colors[idx] = colorObj.r;
+        colors[idx + 1] = colorObj.g;
+        colors[idx + 2] = colorObj.b;
+      } else {
+        colors[idx] = inactiveColor.r;
+        colors[idx + 1] = inactiveColor.g;
+        colors[idx + 2] = inactiveColor.b;
+      }
     }
 
     // Mark attributes as needing GPU update

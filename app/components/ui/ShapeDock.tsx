@@ -6,11 +6,7 @@
  * @module components/ui/ShapeDock
  */
 
-import React, {
-  useState,
-  useSyncExternalStore,
-  type CSSProperties,
-} from "react";
+import React, { useState, type CSSProperties } from "react";
 import { Heart, Globe, Flower2, Command, type LucideIcon } from "lucide-react";
 import { useWindowSize } from "@/app/hooks/useWindowSize";
 import { type ShapeType } from "@/app/lib/constants";
@@ -78,19 +74,6 @@ const BUTTON_COLORS = {
   hoverBg: "rgba(255, 255, 255, 0.08)",
   transparent: "transparent",
 } as const;
-
-/**
- * Client-side mount detection using useSyncExternalStore
- * ✅ FIX: Avoid setState in useEffect
- */
-const subscribe = () => () => {};
-const useHydrated = () => {
-  return useSyncExternalStore(
-    subscribe,
-    () => true, // Client
-    () => false, // Server
-  );
-};
 
 /**
  * ShapeButton Component
@@ -182,74 +165,7 @@ export const ShapeDock: React.FC<ShapeDockProps> = ({
   className = "",
 }) => {
   const windowSize = useWindowSize();
-  const hydrated = useHydrated(); // ✅ FIX: Use useSyncExternalStore instead of useEffect
 
-  // ✅ SSR placeholder
-  if (!hydrated) {
-    return (
-      <nav
-        className={className}
-        style={{
-          position: "absolute",
-          bottom: "40px",
-          left: "50%",
-          transform: "translateX(-50%)",
-          zIndex: 50,
-          display: "flex",
-          gap: "12px",
-          background: "rgba(15, 15, 15, 0.6)",
-          backdropFilter: "blur(16px)",
-          padding: "10px 15px",
-          borderRadius: "24px",
-          border: "1px solid rgba(255, 255, 255, 0.08)",
-          boxShadow: "0 20px 50px rgba(0, 0, 0, 0.5)",
-        }}
-        role="navigation"
-        aria-label="Shape selection menu"
-      >
-        {SHAPE_MENU_ITEMS.map((item) => {
-          const Icon = item.icon;
-          const isActive = activeShape === item.id;
-          return (
-            <button
-              key={item.id}
-              onClick={() => onShapeChange(item.id)}
-              style={{
-                background: isActive
-                  ? "linear-gradient(135deg, #00f3ff 0%, #0099ff 100%)"
-                  : "transparent",
-                color: isActive ? "#000" : "#fff",
-                border: "none",
-                padding: "12px 24px",
-                borderRadius: "18px",
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: "10px",
-                fontFamily: "'Outfit', sans-serif",
-                fontWeight: isActive ? 600 : 400,
-                fontSize: "0.95rem",
-                transition: "all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)",
-                transform: isActive ? "scale(1.05)" : "scale(1)",
-                boxShadow: isActive
-                  ? "0 8px 20px -5px rgba(0, 243, 255, 0.5)"
-                  : "none",
-              }}
-              aria-label={`Select ${item.label} shape`}
-              aria-pressed={isActive}
-              type="button"
-            >
-              <Icon size={18} aria-hidden="true" />
-              <span>{item.label}</span>
-            </button>
-          );
-        })}
-      </nav>
-    );
-  }
-
-  // ✅ Client-side render with responsive values
   const containerStyle: CSSProperties = {
     position: "absolute",
     bottom: windowSize.isMobile ? "15px" : "40px",

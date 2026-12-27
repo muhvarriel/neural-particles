@@ -5,7 +5,7 @@
  * @module components/ui/Header
  */
 
-import React, { useEffect, useState, useSyncExternalStore } from "react";
+import React, { useEffect, useState } from "react";
 import { Activity } from "lucide-react";
 import { useWindowSize } from "@/app/hooks/useWindowSize";
 import { sharedState } from "@/app/lib/sharedState";
@@ -36,19 +36,6 @@ const STATUS_COLORS = {
 } as const;
 
 /**
- * Client-side mount detection using useSyncExternalStore
- * ✅ FIX: Avoid setState in useEffect
- */
-const subscribe = () => () => {};
-const useHydrated = () => {
-  return useSyncExternalStore(
-    subscribe,
-    () => true, // Client
-    () => false, // Server
-  );
-};
-
-/**
  * Header Component
  *
  * Displays the application title with a real-time hand tracking status indicator.
@@ -74,106 +61,17 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const windowSize = useWindowSize();
   const [handDetected, setHandDetected] = useState<boolean>(false);
-  const hydrated = useHydrated(); // ✅ FIX: Use useSyncExternalStore instead of useEffect
 
   // Poll shared state for hand detection status
   useEffect(() => {
     const interval = setInterval(() => {
-      if (sharedState.handDetected !== handDetected) {
-        setHandDetected(sharedState.handDetected);
-      }
+      setHandDetected(sharedState.handDetected);
     }, TRACKING_CONSTANTS.STATUS_UPDATE_INTERVAL);
 
     return () => clearInterval(interval);
-  }, [handDetected]);
+  }, []);
 
-  // ✅ FIX: Render placeholder during SSR
-  if (!hydrated) {
-    return (
-      <div
-        className={className}
-        style={{
-          position: "absolute",
-          top: "30px",
-          left: "30px",
-          zIndex: 50,
-          pointerEvents: "none",
-        }}
-      >
-        <header
-          style={{
-            background: "rgba(5, 20, 25, 0.7)",
-            backdropFilter: "blur(10px)",
-            borderLeft: `4px solid ${STATUS_COLORS.active}`,
-            padding: "15px 25px",
-            borderRadius: "0 12px 12px 0",
-            boxShadow: `0 10px 30px -10px ${STATUS_COLORS.active}33`,
-            display: "flex",
-            flexDirection: "column",
-            gap: "5px",
-          }}
-          role="banner"
-          aria-label="Neural Particles header with tracking status"
-        >
-          <h1
-            style={{
-              margin: 0,
-              fontSize: "1.8rem",
-              fontWeight: 700,
-              letterSpacing: "1px",
-              color: "white",
-              fontFamily: "'Outfit', sans-serif",
-              textTransform: "uppercase",
-              display: "flex",
-              alignItems: "center",
-              gap: "10px",
-              flexWrap: "nowrap",
-            }}
-          >
-            Neural{" "}
-            <span
-              style={{
-                color: STATUS_COLORS.active,
-                fontWeight: 300,
-              }}
-            >
-              Particles
-            </span>
-          </h1>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "8px",
-              fontSize: "0.8rem",
-              fontWeight: 500,
-              color: STATUS_COLORS.inactive,
-              fontFamily: "'Outfit', sans-serif",
-              marginTop: "5px",
-              letterSpacing: "0.5px",
-            }}
-            role="status"
-            aria-live="polite"
-          >
-            <Activity size={14} aria-hidden="true" />
-            <span>SYSTEM STATUS: HAND SEARCHING...</span>
-            <span
-              style={{
-                width: "8px",
-                height: "8px",
-                borderRadius: "50%",
-                background: STATUS_COLORS.inactive,
-                boxShadow: `0 0 10px ${STATUS_COLORS.inactive}`,
-              }}
-              aria-hidden="true"
-            />
-          </div>
-        </header>
-      </div>
-    );
-  }
-
-  // ✅ Client-side render with actual responsive values
+  // Client-side render with actual responsive values
   const statusColor = handDetected
     ? STATUS_COLORS.active
     : STATUS_COLORS.inactive;
@@ -227,6 +125,33 @@ export const Header: React.FC<HeaderProps> = ({
             flexWrap: windowSize.isMobile ? "wrap" : "nowrap",
           }}
         >
+          <svg
+            width={windowSize.isMobile ? 20 : 26}
+            height={windowSize.isMobile ? 20 : 26}
+            viewBox="0 0 256 256"
+            aria-hidden="true"
+            style={{ flexShrink: 0 }}
+          >
+            <rect
+              x="30"
+              y="32"
+              width="40"
+              height="192"
+              rx="20"
+              fill="#0099ff"
+            />
+            <rect
+              x="186"
+              y="32"
+              width="40"
+              height="192"
+              rx="20"
+              fill="#0099ff"
+            />
+            <circle cx="98" cy="76" r="20" fill="#00f3ff" />
+            <circle cx="128" cy="128" r="22" fill="#00f3ff" />
+            <circle cx="158" cy="180" r="20" fill="#00f3ff" />
+          </svg>
           Neural{" "}
           <span
             style={{
